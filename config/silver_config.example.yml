@@ -1,0 +1,95 @@
+# silver_config_daniel_guzman.yml
+# Configuración Silver metadata-driven — Semana 04 Actividad 04
+# Estudiante: Daniel Guzmán
+
+pipeline:
+  name: financial_transactions_silver
+  source_schema: bronze
+  destination_schema: silver
+  environment: dev
+
+tables:
+  - name: transactions
+    source: bronze.transactions
+    destination: silver.transactions
+    transformations:
+      renames:
+        - from: id
+          to: transaction_id
+        - from: client_id
+          to: user_id
+
+      casts:
+        - column: amount
+          expression: "regexp_replace(amount, '[$,]', '')"
+          type: double
+          alias: amount
+        - column: date
+          expression: "to_timestamp(date)"
+          type: timestamp
+          alias: transaction_date
+
+      derived_columns:
+        - name: hora
+          expression: "hour(transaction_date)"
+        - name: dia_semana
+          expression: "dayofweek(transaction_date)"
+        - name: es_fin_de_semana
+          expression: "case when dayofweek(transaction_date) in (1, 7) then 1 else 0 end"
+        - name: mes
+          expression: "month(transaction_date)"
+        - name: anio
+          expression: "year(transaction_date)"
+        - name: amount_abs
+          expression: "abs(amount)"
+
+      drops:
+        - date
+
+      add_metadata:
+        - column: _processed_at
+          expression: "current_timestamp()"
+        - column: _source_table
+          value: "bronze.transactions"
+
+    write_mode: overwrite
+
+  - name: users
+    source: bronze.users
+    destination: silver.users
+    transformations:
+      renames:
+        - from: id
+          to: user_id
+
+      casts:
+        - column: per_capita_income
+          expression: "regexp_replace(per_capita_income, '[$,]', '')"
+          type: double
+          alias: per_capita_income
+        - column: yearly_income
+          expression: "regexp_replace(yearly_income, '[$,]', '')"
+          type: double
+          alias: yearly_income
+        - column: total_debt
+          expression: "regexp_replace(total_debt, '[$,]', '')"
+          type: double
+          alias: total_debt
+
+      derived_columns:
+        - name: edad_jubilacion_restante
+          expression: "retirement_age - current_age"
+        - name: ingreso_mensual_estimado
+          expression: "yearly_income / 12"
+        - name: tiene_deuda
+          expression: "case when total_debt > 0 then 1 else 0 end"
+
+      drops: []
+
+      add_metadata:
+        - column: _processed_at
+          expression: "current_timestamp()"
+        - column: _source_table
+          value: "bronze.users"
+
+    write_mode: overwrite

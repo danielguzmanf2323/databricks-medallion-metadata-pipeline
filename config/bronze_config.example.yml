@@ -1,0 +1,84 @@
+# bronze_config_daniel_guzman.yml
+# Configuración personal de la pipeline Bronze — Semana 04 Actividad 03
+# Estudiante: Daniel Guzmán
+#
+# Este archivo es una copia del YAML de referencia.
+# Se trabaja sobre esta copia para evitar conflictos con el archivo compartido:
+# semana_04/configs/bronze_config.yml
+
+pipeline:
+  name: financial_transactions_bronze
+  catalog: workspace
+  environment: dev
+
+sources:
+
+  - name: transactions
+    description: "Transacciones financieras principales"
+    source_path: "/Volumes/<catalog>/<schema>/landing/transactions_data.csv"
+    format: csv
+    options:
+      header: "true"
+      inferSchema: "true"
+    destination:
+      schema: bronze
+      table: transactions_yaml_daniel_guzman
+      write_mode: overwrite
+
+  - name: users
+    description: "Datos demográficos de usuarios"
+    source_path: "/Volumes/<catalog>/<schema>/landing/users_data.csv"
+    format: csv
+    options:
+      header: "true"
+      inferSchema: "true"
+    destination:
+      schema: bronze
+      table: users_yaml_daniel_guzman
+      write_mode: overwrite
+
+  - name: cards
+    description: "Metadatos de tarjetas de crédito/débito"
+    source_path: "/Volumes/<catalog>/<schema>/landing/cards_data.csv"
+    format: csv
+    options:
+      header: "true"
+      inferSchema: "true"
+    destination:
+      schema: bronze
+      table: cards_yaml_daniel_guzman
+      write_mode: overwrite
+
+  - name: mcc_codes
+    description: "Categorías de comercios (MCC codes)"
+    source_path: "/Volumes/<catalog>/<schema>/landing/mcc_codes.json"
+    format: json
+    options:
+      multiLine: "true"
+    destination:
+      schema: bronze
+      table: mcc_codes_raw_yaml_daniel_guzman
+      write_mode: overwrite
+
+  - name: fraud_labels
+    description: "Etiquetas de fraude por transacción"
+    source_path: "/Volumes/<catalog>/<schema>/landing/train_fraud_labels.json"
+    format: json
+    options:
+      multiLine: "true"
+    destination:
+      schema: bronze
+      table: fraud_labels_yaml_daniel_guzman
+      write_mode: overwrite
+
+  - name: merchants
+    description: "Datos de comercios participantes"
+    source_path: "/Volumes/<catalog>/<schema>/landing/merchants_data.csv"
+    format: csv
+    options:
+      header: "true"
+      inferSchema: "true"
+    destination:
+      schema: bronze
+      table: merchants_yaml_daniel_guzman
+      write_mode: overwrite

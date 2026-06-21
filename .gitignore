@@ -1,0 +1,23 @@
+# Databricks local state
+.databricks/
+.bundle/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+.env.*
+*.secret
+config/*.local.yml
+jobs/*.local.json
+
+# Logs and generated files
+*.log
+dist/
+build/
+.DS_Store
+Thumbs.db
